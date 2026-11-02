@@ -47,12 +47,12 @@
     "AI_API_URL": "https://api.groq.com/openai/v1/chat/completions",
     "AI_MODEL": "openai/gpt-oss-120b",
     // Daily totals for the whole site (SPEC §7). Keep them near what the Groq
-    // plan allows per day. Free plan: 200,000 tokens/day. Measured October 2026
-    // with the owner's content: about 6,000 per chat question and 6,500 per job
-    // fit, so 30 x 6,000 + 8 x 6,500 = 232,000 can run out on a very busy day
-    // (Groq then asks visitors to wait). On a paid plan they can be much higher.
-    "DAILY_CAP_CHAT": "30",
-    "DAILY_CAP_FIT": "8",
+    // plan allows per day. Free plan: 200,000 tokens/day. Measured November 2026
+    // with the owner's content: about 6,500 per chat question and 6,800 per job
+    // fit (Groq's caching rarely kicked in), so 15 x 6,500 + 15 x 6,800 =
+    // 199,500 just fits. On a paid plan they can be much higher.
+    "DAILY_CAP_CHAT": "15",
+    "DAILY_CAP_FIT": "15",
     // The most a single AI request may send, in tokens (estimated). The page
     // content and the visitor's text always go in full; the searched notes fill
     // what's left. Groq's free plan refuses any request over 8,000 tokens per

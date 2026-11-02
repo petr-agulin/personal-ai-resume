@@ -39,8 +39,8 @@
   },
   "vars": {
     // Shown on the page as "n / limit". Keep them the same as in ../wrangler.jsonc.
-    "DAILY_CAP_CHAT": "30",
-    "DAILY_CAP_FIT": "8",
+    "DAILY_CAP_CHAT": "15",
+    "DAILY_CAP_FIT": "15",
     // The privacy page promises 12 months.
     "RETENTION_DAYS": "365",
   },
