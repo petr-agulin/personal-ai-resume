@@ -12,7 +12,7 @@ Your own content never goes into git. You keep it in a private `content/` folder
   - can draw on private notes that aren't shown on the page, searched per question;
   - job-fit reports in the job ad's language.
 - **Protection:** an invisible bot check (Cloudflare Turnstile), per-visitor speed limits, daily caps for the whole site, and a size budget that keeps every AI request within your plan.
-- **A private admin page** behind a Cloudflare login, showing what visitors asked, job-fit results and AI errors. You can delete any entry yourself, and entries older than 12 months are deleted automatically.
+- **A private admin page** behind a Cloudflare login, showing what visitors asked, job-fit results and AI errors. You can delete entries one by one or all at once, and entries older than 12 months are deleted automatically.
 - **A privacy page** in both languages. No tracking cookies, no analytics, no IP addresses stored.
 
 Built with Astro (static pages), plain TypeScript and Cloudflare Workers.

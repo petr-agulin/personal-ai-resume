@@ -115,6 +115,13 @@ button {
   color: var(--amber);
 }
 
+.page-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
 .footnote {
   margin: 0;
   font: 400 12px var(--font-mono);

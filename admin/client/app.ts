@@ -156,35 +156,56 @@ function renderEntry(e: Entry): HTMLLIElement {
 
 /** "Delete", which asks "Delete this entry?" before doing it. */
 function deleteControl(li: HTMLLIElement, id: number): HTMLElement {
+  return confirmControl("Delete", "Delete this entry?", "Delete", async () => {
+    await api(`/api/entries/${id}`, { method: "DELETE" });
+    li.remove();
+    empty.hidden = list.childElementCount > 0;
+    void loadSummary();
+  });
+}
+
+/** "Delete all entries", which asks first, then empties the whole log (today's entries too). */
+function deleteAllControl(): HTMLElement {
+  return confirmControl("Delete all entries", "Delete all entries? This can't be undone.", "Delete all", async () => {
+    await api("/api/entries", { method: "DELETE" });
+    void loadSummary();
+    await loadEntries(true);
+  });
+}
+
+/** A button that asks before acting: the question with the danger button and Cancel. */
+function confirmControl(askLabel: string, question: string, yesLabel: string, act: () => Promise<void>): HTMLElement {
   const box = el("div", "entry__actions");
-  const ask = button("Delete", "link-button");
-  const confirm = el("span", "confirm", "Delete this entry?");
-  const yes = button("Delete", "link-button link-button--danger");
+  const ask = button(askLabel, "link-button");
+  const confirm = el("span", "confirm", question);
+  const yes = button(yesLabel, "link-button link-button--danger");
   const no = button("Cancel", "link-button");
   confirm.append(yes, no);
   confirm.hidden = true;
   box.append(ask, confirm);
 
+  const close = () => {
+    confirm.hidden = true;
+    ask.hidden = false;
+  };
   ask.addEventListener("click", () => {
     ask.hidden = true;
     confirm.hidden = false;
     no.focus();
   });
   no.addEventListener("click", () => {
-    confirm.hidden = true;
-    ask.hidden = false;
+    close();
     ask.focus();
   });
   yes.addEventListener("click", async () => {
     yes.disabled = no.disabled = true;
     try {
-      await api(`/api/entries/${id}`, { method: "DELETE" });
-      li.remove();
-      empty.hidden = list.childElementCount > 0;
-      void loadSummary();
+      await act();
+      close();
     } catch (err) {
-      yes.disabled = no.disabled = false;
       showProblem(err);
+    } finally {
+      yes.disabled = no.disabled = false;
     }
   });
   return box;
@@ -254,6 +275,7 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("[data-filter]")) {
   });
 }
 more.addEventListener("click", () => void loadEntries(false));
+byId("delete-all").replaceWith(deleteAllControl());
 
 void loadSummary();
 void loadEntries(true);

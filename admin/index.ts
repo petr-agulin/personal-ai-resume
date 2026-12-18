@@ -3,6 +3,7 @@
 //   GET    /api/summary                 →  Summary (today, 7/30/90 days, last error)
 //   GET    /api/entries?kind=&before=   →  EntriesPage (newest first)
 //   DELETE /api/entries/<id>            →  {deleted: true}
+//   DELETE /api/entries                 →  {deleted: <count>}, the whole log
 //   anything else                       →  the page in dist/ (client/, built by scripts/build-admin.ts)
 // Once a day, the cron trigger deletes entries older than RETENTION_DAYS.
 
@@ -54,12 +55,19 @@ async function api(request: Request, url: URL, env: Env): Promise<Response> {
   if (pathname === "/api/summary" && request.method === "GET") return json(await summary(env));
   if (pathname === "/api/entries" && request.method === "GET") return json(await entries(env, url.searchParams));
 
-  const match = /^\/api\/entries\/(\d+)$/.exec(pathname);
-  if (match && request.method === "DELETE") {
+  if (request.method === "DELETE") {
     // Only this page may delete: browsers always send Origin with DELETE.
     if (request.headers.get("origin") !== url.origin) return json({ error: "forbidden" }, 403);
-    const result = await env.DB.prepare("DELETE FROM entries WHERE id = ?1").bind(Number(match[1])).run();
-    return json({ deleted: result.meta.changes > 0 });
+    if (pathname === "/api/entries") {
+      // Also today's rows, so the site's daily limits start over (the owner's choice).
+      const result = await env.DB.prepare("DELETE FROM entries").run();
+      return json({ deleted: result.meta.changes });
+    }
+    const match = /^\/api\/entries\/(\d+)$/.exec(pathname);
+    if (match) {
+      const result = await env.DB.prepare("DELETE FROM entries WHERE id = ?1").bind(Number(match[1])).run();
+      return json({ deleted: result.meta.changes > 0 });
+    }
   }
   return json({ error: "not_found" }, 404);
 }

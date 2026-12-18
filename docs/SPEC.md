@@ -275,6 +275,7 @@ CREATE INDEX entries_kind_ts ON entries(kind, ts);
     - Fit rows show score, label, role and company, plus an expandable full job ad.
   - "Load more" pagination.
   - Delete button per entry, with confirmation.
+  - "Delete all entries" at the bottom, with confirmation: empties the whole log, today's rows too, so the daily limits start over (the owner's choice).
   - Small extra, since it's easy: counts of chat and fit for the last 7, 30 and 90 days.
 
 **Retention:**
